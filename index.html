@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="تطبيق خاص لإدارة مكتب تحفيظ القرآن الكريم: تسجيل الطلاب وأرقام أولياء الأمور، متابعة الحضور والتسميع اليومي، وإرسال التقارير الفورية عبر واتساب.">
+  <meta name="theme-color" content="#0e4839">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="مكتب التحفيظ">
+  <title>مكتب تحفيظ القرآن الكريم — متابعة الطلاب والتسميع اليومي</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar (RTL Right) -->
+    <aside class="sidebar" aria-label="القائمة الرئيسية">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="شعار مكتب التحفيظ" class="brand-icon">
+        <div class="brand-text">
+          <h2 id="sidebarCenterName">مكتب النور للتحفيظ</h2>
+          <span id="sidebarTeacherName">متابعة الطلاب والتسميع</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="today" id="sideNavToday">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+          حضور وتسميع اليوم
+        </button>
+        <button class="nav-btn" data-tab="students" id="sideNavStudents">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          الطلاب وأولياء الأمور
+        </button>
+        <button class="nav-btn" data-tab="history" id="sideNavHistory">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          السجل والتقارير
+        </button>
+        <button class="nav-btn" data-tab="settings" id="sideNavSettings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
+          الإعدادات والتطبيق
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-mini-btn" id="sidebarInstallBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          تثبيت على الموبايل
+        </button>
+        <div class="sidebar-theme-row">
+          <span>المظهر</span>
+          <button class="theme-pill" id="sidebarThemeToggle">داكن</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-content">
+      <!-- Mobile Sticky Header -->
+      <header class="mobile-topbar">
+        <div class="mobile-brand">
+          <img src="./icons/icon-192.png" alt="شعار التطبيق">
+          <div>
+            <div class="mobile-brand-title" id="mobileCenterName">مكتب النور للتحفيظ</div>
+            <span class="mobile-brand-sub" id="mobileHeaderSub">متابعة الطلاب والتسميع اليومي</span>
+          </div>
+        </div>
+        <div class="mobile-actions">
+          <button class="icon-btn" id="mobileInstallBtn" title="تثبيت التطبيق" aria-label="تثبيت التطبيق">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+          <button class="icon-btn" id="mobileThemeToggle" title="تغيير المظهر" aria-label="تغيير المظهر">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ===================== PAGE: TODAY ===================== -->
+      <section class="page active" id="page-today">
+        <div class="hero-header">
+          <div class="hero-top">
+            <div>
+              <p class="hero-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+              <h1 class="hero-title" id="todayHeading">حلقة اليوم</h1>
+              <p class="hero-date-sub" id="todayDateLabel">—</p>
+            </div>
+            <div class="hero-controls">
+              <div class="date-nav" aria-label="تغيير اليوم">
+                <button id="prevDayBtn" title="اليوم السابق" aria-label="اليوم السابق">→</button>
+                <input type="date" id="datePicker" aria-label="اختر التاريخ">
+                <button id="nextDayBtn" title="اليوم التالي" aria-label="اليوم التالي">←</button>
+              </div>
+              <button class="btn btn-gold btn-sm" id="jumpTodayBtn">اليوم</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="demoBannerArea"></div>
+
+        <div class="stats-strip" aria-label="ملخص اليوم">
+          <div class="stat-card">
+            <span class="stat-value" id="statTotal">0</span>
+            <span class="stat-label">إجمالي الطلاب</span>
+          </div>
+          <div class="stat-card present">
+            <span class="stat-value" id="statPresent">0</span>
+            <span class="stat-label">حاضر</span>
+          </div>
+          <div class="stat-card absent">
+            <span class="stat-value" id="statAbsent">0</span>
+            <span class="stat-label">غائب</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="statPending">0</span>
+            <span class="stat-label">لم يُسجّل</span>
+          </div>
+          <div class="stat-card sent">
+            <span class="stat-value" id="statSent">0</span>
+            <span class="stat-label">تقارير مُرسلة</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="todaySearch" placeholder="ابحث باسم الطالب أو رقم ولي الأمر...">
+          </div>
+          <button class="btn btn-outline btn-sm" id="markAllPresentBtn" title="تحضير جميع الطلاب الظاهرين">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            تحضير الكل
+          </button>
+          <button class="btn btn-whatsapp btn-sm" id="openQueueBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            إرسال التقارير بالتتابع
+          </button>
+          <button class="btn btn-outline btn-sm" id="copyDaySummaryBtn">نسخ ملخص اليوم</button>
+        </div>
+
+        <div class="filter-chips" id="todayGroupChips"></div>
+        <div class="cards-list" id="todayStudentsList"></div>
+      </section>
+
+      <!-- ===================== PAGE: STUDENTS ===================== -->
+      <section class="page" id="page-students">
+        <div class="section-bar">
+          <div>
+            <h1 class="section-title">الطلاب وأولياء الأمور</h1>
+            <p class="section-sub" id="studentsCountSub">0 طالب مسجل</p>
+          </div>
+          <button class="btn btn-primary" id="addStudentBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            إضافة طالب جديد
+          </button>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="studentsSearch" placeholder="ابحث بالاسم، ولي الأمر، أو الهاتف...">
+          </div>
+        </div>
+
+        <div class="filter-chips" id="studentsGroupChips"></div>
+        <div class="students-grid" id="studentsGrid"></div>
+      </section>
+
+      <!-- ===================== PAGE: HISTORY ===================== -->
+      <section class="page" id="page-history">
+        <div class="section-bar">
+          <div>
+            <h1 class="section-title">السجل والتقارير الدورية</h1>
+            <p class="section-sub">متابعة نسبة حضور الطلاب وأحدث التسميع</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="historyRangeSelect" style="width:auto;" aria-label="الفترة الزمنية">
+              <option value="7">آخر 7 أيام</option>
+              <option value="30" selected>آخر 30 يوماً</option>
+              <option value="90">آخر 3 أشهر</option>
+              <option value="all">كل السجل</option>
+            </select>
+            <button class="btn btn-outline btn-sm" id="exportCsvBtn">تصدير Excel (CSV)</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">ملخص التزام الطلاب</h3>
+          <div id="historyStudentsSummary"></div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">الأيام المسجلة</h3>
+          <div id="historyDaysList"></div>
+        </div>
+      </section>
+
+      <!-- ===================== PAGE: SETTINGS ===================== -->
+      <section class="page" id="page-settings">
+        <div class="section-bar">
+          <div>
+            <h1 class="section-title">الإعدادات وتثبيت التطبيق</h1>
+            <p class="section-sub">بياناتك محفوظة على جهازك فقط بخصوصية تامة</p>
+          </div>
+        </div>
+
+        <!-- Install Card -->
+        <div class="panel" id="installPanel">
+          <h3 class="panel-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+            تثبيت التطبيق على الموبايل
+          </h3>
+          <p id="installStatusText" style="margin:0 0 12px;font-size:0.9rem;color:var(--text-secondary);">
+            يمكنك إضافة الموقع إلى الشاشة الرئيسية ليفتح كتطبيق مستقل بدون شريط المتصفح ويعمل حتى بدون إنترنت.
+          </p>
+          <div style="margin-bottom:12px;">
+            <button class="btn btn-primary" id="settingsInstallBtn" style="display:none;">
+              تثبيت التطبيق الآن على جهازي
+            </button>
+          </div>
+          <div class="install-grid">
+            <div class="install-step-box">
+              <h4>على أندرويد (Google Chrome)</h4>
+              <ol>
+                <li>افتح رابط التطبيق في متصفح Chrome.</li>
+                <li>اضغط على القائمة (⋮) أعلى يسار المتصفح.</li>
+                <li>اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</li>
+                <li>ستظهر أيقونة المصحف على شاشة موبايلك مثل أي تطبيق عادي.</li>
+              </ol>
+            </div>
+            <div class="install-step-box">
+              <h4>على آيفون (Safari)</h4>
+              <ol>
+                <li>افتح رابط التطبيق في متصفح Safari.</li>
+                <li>اضغط زر المشاركة (مربع يخرج منه سهم للأعلى).</li>
+                <li>انزل للأسفل واختر <strong>«إضافة إلى الصفحة الرئيسية»</strong>.</li>
+                <li>اضغط <strong>«إضافة»</strong> ليظهر التطبيق على الشاشة الرئيسية.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Info -->
+        <div class="panel">
+          <h3 class="panel-title">بيانات مكتب التحفيظ والرسائل</h3>
+          <form id="settingsForm" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="setCenterName">اسم مكتب / دار التحفيظ</label>
+                <input type="text" id="setCenterName" placeholder="مثال: مكتب النور لتحفيظ القرآن الكريم">
+              </div>
+              <div class="field">
+                <label for="setTeacherName">اسم المعلم / الشيخ (اختياري)</label>
+                <input type="text" id="setTeacherName" placeholder="مثال: الشيخ أحمد محمود">
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="setCountryCode">كود الدولة الافتراضي لواتساب</label>
+                <select id="setCountryCode">
+                  <option value="20">مصر (+20)</option>
+                  <option value="966">السعودية (+966)</option>
+                  <option value="971">الإمارات (+971)</option>
+                  <option value="965">الكويت (+965)</option>
+                  <option value="974">قطر (+974)</option>
+                  <option value="962">الأردن (+962)</option>
+                  <option value="973">البحرين (+973)</option>
+                  <option value="968">عُمان (+968)</option>
+                  <option value="218">ليبيا (+218)</option>
+                  <option value="249">السودان (+249)</option>
+                  <option value="970">فلسطين (+970)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="setReportStyle">أسلوب رسالة واتساب</label>
+                <select id="setReportStyle">
+                  <option value="friendly">ودي ومحفز (موصى به)</option>
+                  <option value="formal">رسمي ومنظم</option>
+                  <option value="short">مختصر وسريع</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="setFooterNote">توقيع أو دعاء في آخر الرسالة (اختياري)</label>
+              <input type="text" id="setFooterNote" placeholder="جزاكم الله خيراً على حسن متابعتكم.">
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary">حفظ الإعدادات</button>
+            </div>
+          </form>
+
+          <div style="margin-top:16px;">
+            <div style="font-size:0.82rem;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">معاينة شكل الرسالة التي تصل لولي الأمر:</div>
+            <div class="msg-preview" id="settingsMsgPreview"></div>
+          </div>
+        </div>
+
+        <!-- Groups Manager -->
+        <div class="panel">
+          <h3 class="panel-title">الحلقات / المجموعات</h3>
+          <div id="groupsList"></div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <input type="text" id="newGroupInput" placeholder="أضف مجموعة جديدة (مثال: حلقة المغرب - بنات)">
+            <button class="btn btn-primary" id="addGroupBtn">إضافة</button>
+          </div>
+        </div>
+
+        <!-- Backup & Data -->
+        <div class="panel">
+          <h3 class="panel-title">النسخ الاحتياطي وإدارة البيانات</h3>
+          <p style="margin:0 0 12px;font-size:0.86rem;color:var(--text-secondary);">
+            لأن التطبيق يحفظ بياناتك محلياً على هاتفك، يُنصح بتنزيل نسخة احتياطية كل فترة حتى لا تضيع البيانات عند تغيير الموبايل.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn btn-outline" id="backupExportBtn">حفظ نسخة احتياطية (JSON)</button>
+            <label class="btn btn-outline" style="cursor:pointer;">
+              استعادة نسخة احتياطية
+              <input type="file" id="backupImportInput" accept=".json,application/json" style="display:none;">
+            </label>
+            <button class="btn btn-outline" id="clearDemoBtn">مسح البيانات التجريبية فقط</button>
+            <button class="btn btn-danger" id="resetAllBtn">حذف جميع البيانات</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="التنقل السفلي">
+      <button class="bottom-nav-btn active" data-tab="today" id="mobNavToday">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+        اليوم
+      </button>
+      <button class="bottom-nav-btn" data-tab="students" id="mobNavStudents">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        الطلاب
+      </button>
+      <button class="bottom-nav-btn" data-tab="history" id="mobNavHistory">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        السجل
+      </button>
+      <button class="bottom-nav-btn" data-tab="settings" id="mobNavSettings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
+        الإعدادات
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===================== MODAL: ADD / EDIT STUDENT ===================== -->
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
+      <div class="modal-header">
+        <h3 id="studentModalTitle">إضافة طالب جديد</h3>
+        <button class="modal-close" data-close="studentModal" aria-label="إغلاق">×</button>
+      </div>
+      <form id="studentForm" class="modal-body">
+        <input type="hidden" id="stuId">
+        <div class="field">
+          <label for="stuName">اسم الطالب ثلاثياً *</label>
+          <input type="text" id="stuName" required placeholder="مثال: يوسف أحمد محمود">
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="stuParentName">اسم ولي الأمر</label>
+            <input type="text" id="stuParentName" placeholder="مثال: أ. أحمد محمود">
+          </div>
+          <div class="field">
+            <label for="stuGroup">المجموعة / الحلقة</label>
+            <select id="stuGroup"></select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="stuPhone">رقم موبايل ولي الأمر (واتساب) *</label>
+            <input type="tel" id="stuPhone" required dir="ltr" placeholder="01012345678">
+            <span class="field-hint">يُكتب بصيغة 010/011/012/015 أو مع كود الدولة</span>
+          </div>
+          <div class="field">
+            <label for="stuPhone2">رقم إضافي (اختياري)</label>
+            <input type="tel" id="stuPhone2" dir="ltr" placeholder="01123456789">
+          </div>
+        </div>
+        <div class="field">
+          <label for="stuLevel">المستوى / الجزء أو السورة الحالية</label>
+          <input type="text" id="stuLevel" placeholder="مثال: جزء عمّ — سورة النبأ">
+        </div>
+        <div class="field">
+          <label for="stuNotes">ملاحظات عامة عن الطالب</label>
+          <textarea id="stuNotes" placeholder="موعد الحضور، ملاحظات تربوية، أو طريقة الحفظ المناسبة..."></textarea>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="studentModal">إلغاء</button>
+        <button type="submit" form="studentForm" class="btn btn-primary">حفظ الطالب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: REPORT PREVIEW ===================== -->
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+      <div class="modal-header">
+        <h3 id="previewModalTitle">معاينة التقرير قبل الإرسال</h3>
+        <button class="modal-close" data-close="previewModal" aria-label="إغلاق">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="msg-preview" id="previewMsgText"></div>
+        <div id="previewPhoneHint" style="font-size:0.82rem;color:var(--text-secondary);direction:ltr;text-align:right;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="previewCopyBtn">نسخ النص</button>
+        <a class="btn btn-outline" id="previewSmsLink" href="#">رسالة SMS</a>
+        <a class="btn btn-whatsapp" id="previewWaLink" href="#" target="_blank" rel="noopener">إرسال عبر واتساب</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: SEQUENTIAL SEND QUEUE ===================== -->
+  <div class="modal-backdrop" id="queueModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="queueModalTitle">
+      <div class="modal-header">
+        <h3 id="queueModalTitle">إرسال تقارير اليوم بالتتابع</h3>
+        <button class="modal-close" data-close="queueModal" aria-label="إغلاق">×</button>
+      </div>
+      <div class="modal-body" id="queueModalBody"></div>
+      <div class="modal-footer" id="queueModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: STUDENT PROFILE ===================== -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <div class="modal-header">
+        <h3 id="profileModalTitle">ملف الطالب</h3>
+        <button class="modal-close" data-close="profileModal" aria-label="إغلاق">×</button>
+      </div>
+      <div class="modal-body" id="profileModalBody"></div>
+      <div class="modal-footer" id="profileModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: INSTALL GUIDE ===================== -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+      <div class="modal-header">
+        <h3 id="installModalTitle">تثبيت التطبيق على موبايلك</h3>
+        <button class="modal-close" data-close="installModal" aria-label="إغلاق">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="./icons/icon-192.png" alt="أيقونة التطبيق" style="width:56px;height:56px;border-radius:14px;border:1px solid var(--border);">
+          <div>
+            <div style="font-weight:800;font-size:1.02rem;" id="installModalAppName">مكتب التحفيظ</div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">يعمل بدون إنترنت وبسرعة كبيرة مثل أي تطبيق</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="modalInstallPromptBtn" style="display:none;width:100%;">
+          تثبيت التطبيق الآن
+        </button>
+        <div class="install-step-box">
+          <h4>لأجهزة أندرويد (Chrome)</h4>
+          <ol>
+            <li>اضغط زر القائمة (⋮) أعلى الشاشة.</li>
+            <li>اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</li>
+          </ol>
+        </div>
+        <div class="install-step-box">
+          <h4>لأجهزة آيفون (Safari)</h4>
+          <ol>
+            <li>اضغط زر المشاركة أسفل المتصفح.</li>
+            <li>اختر <strong>«إضافة إلى الصفحة الرئيسية»</strong> ثم <strong>«إضافة»</strong>.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close="installModal">حسناً</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./surahs.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
