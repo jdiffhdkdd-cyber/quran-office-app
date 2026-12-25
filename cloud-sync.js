@@ -2,6 +2,16 @@
   'use strict';
 
   const CLOUD_CFG_KEY = 'quran_office_firebase_cfg_v1';
+  const CLOUD_DISABLED_SENTINEL = '__disabled__';
+  const DEFAULT_FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyCHvT5pNs2eCYfLJyKyxI2Y10NSjLcV2n4',
+    authDomain: 'quran-office.firebaseapp.com',
+    projectId: 'quran-office',
+    storageBucket: 'quran-office.firebasestorage.app',
+    messagingSenderId: '246045866253',
+    appId: '1:246045866253:web:3e118448be747cb8a41844',
+    measurementId: 'G-N3XV5CZ3H6'
+  };
   const FIREBASE_VER = '10.14.1';
   const SDK_URLS = [
     `https://www.gstatic.com/firebasejs/${FIREBASE_VER}/firebase-app-compat.js`,
@@ -75,16 +85,20 @@ service cloud.firestore {
   function loadSavedConfig() {
     try {
       const raw = localStorage.getItem(CLOUD_CFG_KEY);
-      if (!raw) return null;
-      return parseFirebaseConfig(raw);
+      if (raw === CLOUD_DISABLED_SENTINEL) return null;
+      if (raw) {
+        const parsed = parseFirebaseConfig(raw);
+        if (parsed) return parsed;
+      }
+      return DEFAULT_FIREBASE_CONFIG;
     } catch {
-      return null;
+      return DEFAULT_FIREBASE_CONFIG;
     }
   }
 
   function saveConfig(cfg) {
     if (!cfg) {
-      localStorage.removeItem(CLOUD_CFG_KEY);
+      localStorage.setItem(CLOUD_CFG_KEY, CLOUD_DISABLED_SENTINEL);
     } else {
       localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
     }

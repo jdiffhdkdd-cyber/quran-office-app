@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quran-office-v3';
+const CACHE_NAME = 'quran-office-v4';
 const APP_ASSETS = [
   './',
   './index.html',

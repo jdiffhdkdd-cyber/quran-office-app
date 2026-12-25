@@ -1692,6 +1692,7 @@
   // ==================== Cloud Sync Integration ====================
   const logSyncTimers = {};
   let hasSyncedFromCloud = false;
+  let needsInitialUpload = false;
 
   function syncLogImmediate(date, stuId, logObj) {
     if (!window.CloudSync?.isReady()) return;
@@ -1727,11 +1728,14 @@
     const disconnectBtn = document.getElementById('cloudDisconnectBtn');
     const authArea = document.getElementById('cloudAuthArea');
     const connectedArea = document.getElementById('cloudConnectedArea');
-    const cfgArea = document.getElementById('cloudConfigArea');
+    const cfgDetails = document.getElementById('cloudConfigDetails');
     const emailSpan = document.getElementById('cloudUserEmail');
 
     if (disconnectBtn) disconnectBtn.style.display = info.configured ? 'inline-flex' : 'none';
-    if (cfgArea) cfgArea.style.display = info.uid ? 'none' : 'block';
+    if (cfgDetails) {
+      cfgDetails.style.display = info.uid ? 'none' : 'block';
+      if (!info.configured) cfgDetails.open = true;
+    }
     if (authArea) authArea.style.display = info.configured && !info.uid ? 'block' : 'none';
     if (connectedArea) connectedArea.style.display = info.uid ? 'block' : 'none';
     if (emailSpan) emailSpan.textContent = info.userEmail || '';
@@ -1748,17 +1752,22 @@
         bar.innerHTML = '';
       } else {
         const shortLabel =
-          info.status === 'synced' ? `متزامن سحابياً (${info.userEmail})`
-          : info.status === 'signed_out' ? 'المزامنة متوقفة — اضغط لتسجيل الدخول'
+          info.status === 'synced' ? (
+            needsInitialUpload
+              ? 'حسابك جديد والسحابة فاضية — اضغط هنا وارفع طلابك الحاليين'
+              : `متزامن سحابياً (${info.userEmail})`
+          )
+          : info.status === 'signed_out' ? 'المزامنة جاهزة — اضغط هنا لتسجيل الدخول ومزامنة كل الأجهزة'
           : info.status === 'error' ? `خطأ بالمزامنة: ${info.message}`
           : 'جاري مزامنة البيانات...';
+        const pillClass = needsInitialUpload && info.status === 'synced' ? 'status-signed_out' : `status-${info.status}`;
         bar.innerHTML = `
-          <div class="cloud-top-pill status-${info.status}" id="topCloudPill" role="button" tabindex="0">
+          <div class="cloud-top-pill ${pillClass}" id="topCloudPill" role="button" tabindex="0">
             <span style="display:flex;align-items:center;gap:8px;">
               <span class="cloud-dot" style="background:currentColor;"></span>
               <span>${esc(shortLabel)}</span>
             </span>
-            <span style="font-size:0.76rem;text-decoration:underline;">الإعدادات</span>
+            <span style="font-size:0.76rem;text-decoration:underline;">${info.status === 'signed_out' ? 'دخول' : 'الإعدادات'}</span>
           </div>`;
         const pill = document.getElementById('topCloudPill');
         if (pill) {
@@ -1799,10 +1808,16 @@
       onRemoteStudents: (items, isLocalEcho, isEmpty) => {
         if (isLocalEcho) return;
         // Safety guard: never wipe existing local students on a brand-new empty Firebase account
-        if (isEmpty && !hasSyncedFromCloud && state.students.length > 0) return;
+        if (isEmpty && !hasSyncedFromCloud && state.students.length > 0) {
+          needsInitialUpload = true;
+          renderCloudSyncUI();
+          return;
+        }
+        needsInitialUpload = false;
         hasSyncedFromCloud = true;
         state.students = items;
         saveState();
+        renderCloudSyncUI();
         if (currentTab === 'students') renderStudents();
         if (currentTab === 'history') renderHistory();
         if (currentTab === 'today' && !isTypingInCard()) renderToday();
@@ -1838,6 +1853,7 @@
     document.getElementById('cloudDisconnectBtn')?.addEventListener('click', async () => {
       if (!confirm('فصل المزامنة السحابية عن هذا الهاتف؟ (لن تُحذف البيانات المحلية المحفوظة على الهاتف)')) return;
       hasSyncedFromCloud = false;
+      needsInitialUpload = false;
       await window.CloudSync.disconnectConfig();
       const input = document.getElementById('cloudConfigInput');
       if (input) input.value = '';
@@ -1885,6 +1901,7 @@
 
     document.getElementById('cloudSignOutBtn')?.addEventListener('click', async () => {
       hasSyncedFromCloud = false;
+      needsInitialUpload = false;
       await window.CloudSync.signOut();
       showToast('تم تسجيل الخروج');
     });
@@ -1894,6 +1911,8 @@
       try {
         const count = await window.CloudSync.uploadFullState(state);
         hasSyncedFromCloud = true;
+        needsInitialUpload = false;
+        renderCloudSyncUI();
         showToast(`تم رفع البيانات للسحابة بنجاح (${count} عنصر)`);
       } catch (err) {
         showToast(err.message);

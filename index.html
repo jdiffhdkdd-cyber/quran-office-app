@@ -261,25 +261,13 @@
           </div>
 
           <p style="margin:10px 0 12px;font-size:0.86rem;color:var(--text-secondary);">
-            اربط التطبيق بمشروع <strong>Firebase</strong> مجاني على حسابك الشخصي مع تسجيل دخول بكلمة سر، عشان أي طالب أو حضور يتسجل على موبايل يظهر فوراً على الموبايل التاني وبخصوصية تامة.
+            مشروع السحابة (<strong>quran-office</strong>) مربوط جاهز في التطبيق! سجّل الدخول بنفس الإيميل وكلمة السر على جميع أجهزتك عشان أي تعديل يظهر فوراً في كل مكان وبخصوصية تامة.
           </p>
 
-          <!-- Step 1: Project Config -->
-          <div id="cloudConfigArea" class="cloud-section">
-            <div class="field">
-              <label for="cloudConfigInput">1. الصق كود إعدادات Firebase هنا (JSON أو كود <code>firebaseConfig</code> كامل)</label>
-              <textarea id="cloudConfigInput" dir="ltr" rows="4" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", ... };'></textarea>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-              <button type="button" class="btn btn-primary btn-sm" id="cloudSaveConfigBtn">حفظ وربط المشروع</button>
-              <button type="button" class="btn btn-outline btn-sm" id="cloudDisconnectBtn" style="display:none;">فصل المشروع</button>
-            </div>
-          </div>
-
-          <!-- Step 2: Login / Signup -->
+          <!-- Step 1: Login / Signup -->
           <div id="cloudAuthArea" class="cloud-section" style="display:none;">
-            <div style="font-size:0.84rem;font-weight:700;color:var(--text);margin-bottom:8px;">
-              2. حساب الدخول للمكتب (استخدم نفس الإيميل وكلمة السر على كل موبايلاتك)
+            <div style="font-size:0.88rem;font-weight:700;color:var(--text);margin-bottom:8px;">
+              سجّل الدخول أو أنشئ حسابك (استخدم نفس الإيميل وكلمة السر على كل موبايلاتك)
             </div>
             <div class="form-grid-2">
               <div class="field">
@@ -297,6 +285,21 @@
               <button type="button" class="btn btn-ghost btn-sm" id="cloudResetPassBtn">نسيت كلمة السر؟</button>
             </div>
           </div>
+
+          <!-- Step 2: Project Config (collapsed by default since preconfigured) -->
+          <details id="cloudConfigDetails" class="cloud-guide" style="margin-top:12px;">
+            <summary>تغيير إعدادات مشروع Firebase يدوياً (مربوط تلقائياً — للمتقدمين فقط)</summary>
+            <div id="cloudConfigArea" style="margin-top:10px;">
+              <div class="field">
+                <label for="cloudConfigInput">كود إعدادات Firebase (JSON أو كود <code>firebaseConfig</code> كامل)</label>
+                <textarea id="cloudConfigInput" dir="ltr" rows="4" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", ... };'></textarea>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+                <button type="button" class="btn btn-primary btn-sm" id="cloudSaveConfigBtn">حفظ وربط المشروع</button>
+                <button type="button" class="btn btn-outline btn-sm" id="cloudDisconnectBtn" style="display:none;">فصل المشروع</button>
+              </div>
+            </div>
+          </details>
 
           <!-- Step 3: Connected Actions -->
           <div id="cloudConnectedArea" class="cloud-section" style="display:none;">
