@@ -105,6 +105,7 @@
           </div>
         </div>
 
+        <div id="cloudStatusBar"></div>
         <div id="demoBannerArea"></div>
 
         <div class="stats-strip" aria-label="ملخص اليوم">
@@ -246,6 +247,90 @@
               </ol>
             </div>
           </div>
+        </div>
+
+        <!-- Cloud Sync Card -->
+        <div class="panel" id="cloudSyncPanel">
+          <h3 class="panel-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            المزامنة السحابية بين أكتر من موبايل (مجانية)
+          </h3>
+          <div class="cloud-status-box status-disabled" id="cloudStatusBox">
+            <span class="cloud-dot" aria-hidden="true"></span>
+            <span id="cloudStatusText">غير مفعّلة — البيانات محفوظة على هذا الجهاز فقط</span>
+          </div>
+
+          <p style="margin:10px 0 12px;font-size:0.86rem;color:var(--text-secondary);">
+            اربط التطبيق بمشروع <strong>Firebase</strong> مجاني على حسابك الشخصي مع تسجيل دخول بكلمة سر، عشان أي طالب أو حضور يتسجل على موبايل يظهر فوراً على الموبايل التاني وبخصوصية تامة.
+          </p>
+
+          <!-- Step 1: Project Config -->
+          <div id="cloudConfigArea" class="cloud-section">
+            <div class="field">
+              <label for="cloudConfigInput">1. الصق كود إعدادات Firebase هنا (JSON أو كود <code>firebaseConfig</code> كامل)</label>
+              <textarea id="cloudConfigInput" dir="ltr" rows="4" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", ... };'></textarea>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+              <button type="button" class="btn btn-primary btn-sm" id="cloudSaveConfigBtn">حفظ وربط المشروع</button>
+              <button type="button" class="btn btn-outline btn-sm" id="cloudDisconnectBtn" style="display:none;">فصل المشروع</button>
+            </div>
+          </div>
+
+          <!-- Step 2: Login / Signup -->
+          <div id="cloudAuthArea" class="cloud-section" style="display:none;">
+            <div style="font-size:0.84rem;font-weight:700;color:var(--text);margin-bottom:8px;">
+              2. حساب الدخول للمكتب (استخدم نفس الإيميل وكلمة السر على كل موبايلاتك)
+            </div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="cloudEmailInput">البريد الإلكتروني</label>
+                <input type="email" id="cloudEmailInput" dir="ltr" placeholder="name@gmail.com" autocomplete="email">
+              </div>
+              <div class="field">
+                <label for="cloudPasswordInput">كلمة المرور (6 أحرف فأكثر)</label>
+                <input type="password" id="cloudPasswordInput" dir="ltr" placeholder="••••••" autocomplete="current-password">
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+              <button type="button" class="btn btn-primary btn-sm" id="cloudSignInBtn">تسجيل الدخول</button>
+              <button type="button" class="btn btn-gold btn-sm" id="cloudSignUpBtn">إنشاء حساب جديد</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="cloudResetPassBtn">نسيت كلمة السر؟</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Connected Actions -->
+          <div id="cloudConnectedArea" class="cloud-section" style="display:none;">
+            <div style="font-size:0.88rem;margin-bottom:10px;">
+              الحساب المتصل: <strong dir="ltr" id="cloudUserEmail"></strong>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn btn-primary btn-sm" id="cloudUploadNowBtn">رفع البيانات الحالية للسحابة</button>
+              <button type="button" class="btn btn-outline btn-sm" id="cloudShareSetupLinkBtn">نسخ رابط ربط للهاتف التاني</button>
+              <button type="button" class="btn btn-danger btn-sm" id="cloudSignOutBtn">تسجيل الخروج</button>
+            </div>
+            <p style="margin:8px 0 0;font-size:0.78rem;color:var(--text-muted);">
+              رابط الربط يحتوي فقط على معرّف مشروع Firebase (بدون إيميل أو كلمة سر) ليسهّل الإعداد على الموبايل التاني.
+            </p>
+          </div>
+
+          <!-- Guide Accordion -->
+          <details class="cloud-guide">
+            <summary>خطوات تجهيز مشروع Firebase المجاني (أول مرة فقط — دقيقتين)</summary>
+            <ol>
+              <li>افتح <strong>console.firebase.google.com</strong> وسجّل بحساب Gmail ← اضغط <strong>Create a project</strong> واكتب اسماً (مثلاً <code>quran-office</code>).</li>
+              <li>من القائمة الجانبية افتح <strong>Build ← Authentication ← Get started</strong>، ثم فعّل <strong>Email/Password</strong> واضغط Save.</li>
+              <li>افتح <strong>Build ← Firestore Database ← Create database</strong>، واختر أقرب منطقة (مثل <code>eur3</code>) ← <strong>Start in production mode</strong>.</li>
+              <li>من تبويب <strong>Rules</strong> داخل Firestore امسح الموجود والصق قواعد الأمان بالأسفل ثم اضغط <strong>Publish</strong>.</li>
+              <li>اضغط أيقونة الترس ⚙ ← <strong>Project settings</strong> ← تحت <strong>Your apps</strong> اضغط أيقونة الويب (<code>&lt;/&gt;</code>) ← سجّل التطبيق ← انسخ كود <code>firebaseConfig</code> والصقه هنا في الخانة بالأعلى.</li>
+            </ol>
+            <div class="rules-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                <span style="font-size:0.78rem;font-weight:700;">قواعد الأمان لحماية بيانات الطلاب (Firestore Rules)</span>
+                <button type="button" class="btn btn-outline btn-sm" id="cloudCopyRulesBtn">نسخ القواعد</button>
+              </div>
+              <pre id="cloudRulesPre" dir="ltr"></pre>
+            </div>
+          </details>
         </div>
 
         <!-- Center Info -->
@@ -489,6 +574,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./surahs.js"></script>
+  <script src="./cloud-sync.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

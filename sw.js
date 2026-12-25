@@ -1,9 +1,10 @@
-const CACHE_NAME = 'quran-office-v2';
+const CACHE_NAME = 'quran-office-v3';
 const APP_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './surahs.js',
+  './cloud-sync.js',
   './app.js',
   './manifest.webmanifest',
   './icons/icon-192.png',

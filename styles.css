@@ -1485,3 +1485,152 @@ table.report-table {
     padding: 8px 4px;
   }
 }
+
+/* ==================== Cloud Sync UI ==================== */
+.cloud-status-box {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  font-size: 0.87rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.cloud-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.cloud-status-box.status-synced {
+  background: var(--present-soft);
+  border-color: rgba(17, 117, 82, 0.25);
+  color: var(--present);
+}
+.cloud-status-box.status-synced .cloud-dot {
+  background: var(--present);
+}
+
+.cloud-status-box.status-syncing,
+.cloud-status-box.status-connecting,
+.cloud-status-box.status-signed_out {
+  background: var(--late-soft);
+  border-color: rgba(176, 110, 18, 0.25);
+  color: var(--late);
+}
+.cloud-status-box.status-syncing .cloud-dot,
+.cloud-status-box.status-connecting .cloud-dot,
+.cloud-status-box.status-signed_out .cloud-dot {
+  background: var(--late);
+}
+
+.cloud-status-box.status-error {
+  background: var(--absent-soft);
+  border-color: rgba(180, 57, 46, 0.25);
+  color: var(--absent);
+}
+.cloud-status-box.status-error .cloud-dot {
+  background: var(--absent);
+}
+
+.cloud-section {
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.cloud-guide {
+  margin-top: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+}
+
+.cloud-guide summary {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--emerald-ink);
+  cursor: pointer;
+  list-style: revert;
+}
+
+.cloud-guide ol {
+  margin: 10px 0 12px;
+  padding-right: 20px;
+  font-size: 0.84rem;
+  line-height: 1.85;
+  color: var(--text-secondary);
+}
+
+.cloud-guide code {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 0.8em;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.rules-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.rules-box pre {
+  margin: 0;
+  padding: 10px;
+  background: var(--bg-subtle);
+  border-radius: 8px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  text-align: left;
+  color: var(--text);
+}
+
+.cloud-top-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 13px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.cloud-top-pill.status-synced {
+  background: var(--present-soft);
+  border-color: rgba(17, 117, 82, 0.25);
+  color: var(--present);
+}
+
+.cloud-top-pill.status-error {
+  background: var(--absent-soft);
+  border-color: rgba(180, 57, 46, 0.25);
+  color: var(--absent);
+}
+
+.cloud-top-pill.status-signed_out,
+.cloud-top-pill.status-syncing,
+.cloud-top-pill.status-connecting {
+  background: var(--late-soft);
+  border-color: rgba(176, 110, 18, 0.25);
+  color: var(--late);
+}

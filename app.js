@@ -748,6 +748,7 @@
             expandedCards.delete(stuId);
           }
           saveState();
+          syncLogImmediate(currentDate, stuId, log);
           renderToday();
         });
       });
@@ -757,6 +758,7 @@
           const log = ensureLog(currentDate, stuId);
           log.rating = log.rating === btn.dataset.rating ? '' : btn.dataset.rating;
           saveState();
+          syncLogImmediate(currentDate, stuId, log);
           renderToday();
         });
       });
@@ -766,6 +768,7 @@
           const log = ensureLog(currentDate, stuId);
           log.note = chip.dataset.note;
           saveState();
+          syncLogImmediate(currentDate, stuId, log);
           renderToday();
         });
       });
@@ -777,7 +780,10 @@
           log[field] = input.value;
           saveState();
           if (field === 'newSurah') {
+            syncLogImmediate(currentDate, stuId, log);
             renderToday();
+          } else {
+            syncLogDebounced(currentDate, stuId, log);
           }
         };
         if (input.tagName === 'SELECT') input.addEventListener('change', handler);
@@ -816,6 +822,7 @@
     const text = buildReportMessage(stu, log, currentDate);
     log.sentAt = new Date().toISOString();
     saveState();
+    syncLogImmediate(currentDate, stuId, log);
     window.open(buildWhatsAppUrl(stu.phone, text), '_blank', 'noopener');
     renderToday();
     showToast(`تم تجهيز رسالة واتساب لـ ${stu.name}`);
@@ -852,6 +859,7 @@
       const l = ensureLog(currentDate, stuId);
       l.sentAt = new Date().toISOString();
       saveState();
+      syncLogImmediate(currentDate, stuId, l);
       renderToday();
       closeModal('previewModal');
     };
@@ -947,6 +955,7 @@
       }
       log.sentAt = new Date().toISOString();
       saveState();
+      syncLogImmediate(currentDate, stu.id, log);
       queueIndex++;
       setTimeout(() => {
         renderQueueStep();
@@ -1115,23 +1124,29 @@
       notes: document.getElementById('stuNotes').value.trim()
     };
 
+    let savedStu = null;
     if (id) {
       const idx = state.students.findIndex((x) => x.id === id);
       if (idx !== -1) {
         state.students[idx] = { ...state.students[idx], ...payload, isDemo: false };
+        savedStu = state.students[idx];
       }
       showToast('تم تحديث بيانات الطالب');
     } else {
-      state.students.unshift({
+      savedStu = {
         id: uid('stu'),
         ...payload,
         isDemo: false,
         createdAt: localTodayISO()
-      });
+      };
+      state.students.unshift(savedStu);
       showToast(`تمت إضافة ${name}`);
     }
 
     saveState();
+    if (savedStu && window.CloudSync?.isReady()) {
+      window.CloudSync.pushStudent(savedStu);
+    }
     closeModal('studentModal');
     renderStudents();
     renderToday();
@@ -1141,11 +1156,18 @@
     const stu = state.students.find((x) => x.id === id);
     if (!stu) return;
     if (!confirm(`هل أنت متأكد من حذف الطالب «${stu.name}» وسجلاته؟`)) return;
+    const deletedDates = [];
     state.students = state.students.filter((x) => x.id !== id);
     Object.keys(state.logs).forEach((d) => {
-      if (state.logs[d]?.[id]) delete state.logs[d][id];
+      if (state.logs[d]?.[id]) {
+        deletedDates.push(d);
+        delete state.logs[d][id];
+      }
     });
     saveState();
+    if (window.CloudSync?.isReady()) {
+      window.CloudSync.deleteStudent(id, deletedDates);
+    }
     renderStudents();
     renderToday();
     showToast('تم حذف الطالب');
@@ -1361,6 +1383,12 @@
         if (todayGroupFilter === removed) todayGroupFilter = 'الكل';
         if (studentsGroupFilter === removed) studentsGroupFilter = 'الكل';
         saveState();
+        if (window.CloudSync?.isReady()) {
+          window.CloudSync.pushMeta(state.settings, state.groups);
+          state.students.forEach((s) => {
+            if (s.group === state.groups[0]) window.CloudSync.pushStudent(s);
+          });
+        }
         renderSettings();
         showToast('تم حذف المجموعة');
       });
@@ -1372,6 +1400,8 @@
     if (isStandalone) {
       statusText.textContent = '✅ التطبيق مُثبّت بالفعل على جهازك ويعمل في الوضع المستقل.';
     }
+
+    renderCloudSyncUI();
   }
 
   function updateSettingsPreview() {
@@ -1404,13 +1434,21 @@
     }
     if (!confirm('سيتم مسح الطلاب التجريبيين فقط والاحتفاظ بأي طلاب أضفتهم بنفسك. متابعة؟')) return;
     const demoIds = new Set(state.students.filter((s) => s.isDemo).map((s) => s.id));
+    const deletedLogDates = {};
     state.students = state.students.filter((s) => !s.isDemo);
     Object.keys(state.logs).forEach((d) => {
       demoIds.forEach((id) => {
-        if (state.logs[d]?.[id]) delete state.logs[d][id];
+        if (state.logs[d]?.[id]) {
+          if (!deletedLogDates[id]) deletedLogDates[id] = [];
+          deletedLogDates[id].push(d);
+          delete state.logs[d][id];
+        }
       });
     });
     saveState();
+    if (window.CloudSync?.isReady()) {
+      demoIds.forEach((id) => window.CloudSync.deleteStudent(id, deletedLogDates[id] || []));
+    }
     renderToday();
     renderStudents();
     showToast('تم مسح البيانات التجريبية بنجاح');
@@ -1448,6 +1486,9 @@
         renderToday();
         renderStudents();
         renderSettings();
+        if (window.CloudSync?.isReady()) {
+          window.CloudSync.uploadFullState(state).catch(() => {});
+        }
         showToast('تمت استعادة النسخة الاحتياطية بنجاح');
       } catch {
         showToast('الملف غير صالح كنسخة احتياطية');
@@ -1533,7 +1574,10 @@
       if (!visible.length) return;
       visible.forEach((s) => {
         const l = ensureLog(currentDate, s.id);
-        if (!l.status) l.status = 'present';
+        if (!l.status) {
+          l.status = 'present';
+          syncLogImmediate(currentDate, s.id, l);
+        }
       });
       saveState();
       renderToday();
@@ -1560,6 +1604,9 @@
       state.settings.reportStyle = document.getElementById('setReportStyle').value;
       state.settings.footerNote = document.getElementById('setFooterNote').value.trim();
       saveState();
+      if (window.CloudSync?.isReady()) {
+        window.CloudSync.pushMeta(state.settings, state.groups);
+      }
       applyBranding();
       showToast('تم حفظ الإعدادات بنجاح');
     });
@@ -1580,6 +1627,9 @@
       state.groups.push(val);
       input.value = '';
       saveState();
+      if (window.CloudSync?.isReady()) {
+        window.CloudSync.pushMeta(state.settings, state.groups);
+      }
       renderSettings();
       showToast(`تمت إضافة ${val}`);
     });
@@ -1593,11 +1643,17 @@
       state.students = [];
       state.logs = {};
       saveState();
+      if (window.CloudSync?.isReady()) {
+        window.CloudSync.clearAllRemoteData().catch(() => {});
+      }
       renderToday();
       renderStudents();
       renderHistory();
       showToast('تم مسح جميع البيانات');
     });
+
+    // Cloud Sync controls
+    wireCloudSyncControls();
 
     // Install buttons
     ['sidebarInstallBtn', 'mobileInstallBtn', 'settingsInstallBtn', 'modalInstallPromptBtn'].forEach((id) => {
@@ -1631,6 +1687,236 @@
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
+  }
+
+  // ==================== Cloud Sync Integration ====================
+  const logSyncTimers = {};
+  let hasSyncedFromCloud = false;
+
+  function syncLogImmediate(date, stuId, logObj) {
+    if (!window.CloudSync?.isReady()) return;
+    const key = `${date}_${stuId}`;
+    clearTimeout(logSyncTimers[key]);
+    window.CloudSync.pushLog(date, stuId, { ...logObj });
+  }
+
+  function syncLogDebounced(date, stuId, logObj) {
+    if (!window.CloudSync?.isReady()) return;
+    const key = `${date}_${stuId}`;
+    const snapshot = { ...logObj };
+    clearTimeout(logSyncTimers[key]);
+    logSyncTimers[key] = setTimeout(() => {
+      window.CloudSync.pushLog(date, stuId, snapshot);
+    }, 450);
+  }
+
+  function renderCloudSyncUI() {
+    if (!window.CloudSync) return;
+    const info = window.CloudSync.getInfo();
+
+    const rulesPre = document.getElementById('cloudRulesPre');
+    if (rulesPre) rulesPre.textContent = info.rulesSnippet;
+
+    const statusBox = document.getElementById('cloudStatusBox');
+    const statusText = document.getElementById('cloudStatusText');
+    if (statusBox && statusText) {
+      statusBox.className = `cloud-status-box status-${info.status}`;
+      statusText.textContent = info.message;
+    }
+
+    const disconnectBtn = document.getElementById('cloudDisconnectBtn');
+    const authArea = document.getElementById('cloudAuthArea');
+    const connectedArea = document.getElementById('cloudConnectedArea');
+    const cfgArea = document.getElementById('cloudConfigArea');
+    const emailSpan = document.getElementById('cloudUserEmail');
+
+    if (disconnectBtn) disconnectBtn.style.display = info.configured ? 'inline-flex' : 'none';
+    if (cfgArea) cfgArea.style.display = info.uid ? 'none' : 'block';
+    if (authArea) authArea.style.display = info.configured && !info.uid ? 'block' : 'none';
+    if (connectedArea) connectedArea.style.display = info.uid ? 'block' : 'none';
+    if (emailSpan) emailSpan.textContent = info.userEmail || '';
+
+    const cfgInput = document.getElementById('cloudConfigInput');
+    if (cfgInput && info.config && !cfgInput.value) {
+      cfgInput.value = JSON.stringify(info.config, null, 2);
+    }
+
+    // Subtle status pill on Today screen when cloud sync is configured
+    const bar = document.getElementById('cloudStatusBar');
+    if (bar) {
+      if (!info.configured) {
+        bar.innerHTML = '';
+      } else {
+        const shortLabel =
+          info.status === 'synced' ? `متزامن سحابياً (${info.userEmail})`
+          : info.status === 'signed_out' ? 'المزامنة متوقفة — اضغط لتسجيل الدخول'
+          : info.status === 'error' ? `خطأ بالمزامنة: ${info.message}`
+          : 'جاري مزامنة البيانات...';
+        bar.innerHTML = `
+          <div class="cloud-top-pill status-${info.status}" id="topCloudPill" role="button" tabindex="0">
+            <span style="display:flex;align-items:center;gap:8px;">
+              <span class="cloud-dot" style="background:currentColor;"></span>
+              <span>${esc(shortLabel)}</span>
+            </span>
+            <span style="font-size:0.76rem;text-decoration:underline;">الإعدادات</span>
+          </div>`;
+        const pill = document.getElementById('topCloudPill');
+        if (pill) {
+          pill.addEventListener('click', () => {
+            switchTab('settings');
+            setTimeout(() => document.getElementById('cloudSyncPanel')?.scrollIntoView({ behavior: 'smooth' }), 80);
+          });
+        }
+      }
+    }
+  }
+
+  function wireCloudSyncControls() {
+    if (!window.CloudSync) return;
+
+    const importedFromLink = window.CloudSync.init({
+      onStatusChange: () => {
+        renderCloudSyncUI();
+      },
+      onRemoteMeta: (data, isLocalEcho) => {
+        if (isLocalEcho) return;
+        let changed = false;
+        if (data.settings && typeof data.settings === 'object') {
+          state.settings = { ...state.settings, ...data.settings, theme: state.settings.theme };
+          applyBranding();
+          changed = true;
+        }
+        if (Array.isArray(data.groups) && data.groups.length) {
+          state.groups = data.groups;
+          changed = true;
+        }
+        if (changed) {
+          saveState();
+          if (currentTab === 'settings') renderSettings();
+          if (currentTab === 'today') renderToday();
+        }
+      },
+      onRemoteStudents: (items, isLocalEcho, isEmpty) => {
+        if (isLocalEcho) return;
+        // Safety guard: never wipe existing local students on a brand-new empty Firebase account
+        if (isEmpty && !hasSyncedFromCloud && state.students.length > 0) return;
+        hasSyncedFromCloud = true;
+        state.students = items;
+        saveState();
+        if (currentTab === 'students') renderStudents();
+        if (currentTab === 'history') renderHistory();
+        if (currentTab === 'today' && !isTypingInCard()) renderToday();
+      },
+      onRemoteLogs: (logsMap, isLocalEcho, isEmpty) => {
+        if (isLocalEcho) return;
+        if (isEmpty && !hasSyncedFromCloud && Object.keys(state.logs).length > 0) return;
+        hasSyncedFromCloud = true;
+        state.logs = logsMap;
+        saveState();
+        if (currentTab === 'history') renderHistory();
+        if (currentTab === 'today' && !isTypingInCard()) renderToday();
+      }
+    });
+
+    if (importedFromLink) {
+      switchTab('settings');
+      setTimeout(() => document.getElementById('cloudSyncPanel')?.scrollIntoView({ behavior: 'smooth' }), 150);
+      showToast('تم استيراد إعدادات المشروع! سجّل الدخول بحسابك الآن.');
+    }
+
+    document.getElementById('cloudSaveConfigBtn')?.addEventListener('click', async () => {
+      const raw = document.getElementById('cloudConfigInput').value;
+      try {
+        await window.CloudSync.configure(raw);
+        showToast('تم حفظ المشروع بنجاح! سجّل الدخول أو أنشئ حسابك.');
+        renderCloudSyncUI();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('cloudDisconnectBtn')?.addEventListener('click', async () => {
+      if (!confirm('فصل المزامنة السحابية عن هذا الهاتف؟ (لن تُحذف البيانات المحلية المحفوظة على الهاتف)')) return;
+      hasSyncedFromCloud = false;
+      await window.CloudSync.disconnectConfig();
+      const input = document.getElementById('cloudConfigInput');
+      if (input) input.value = '';
+      showToast('تم فصل المشروع السحابي');
+    });
+
+    const getAuthInputs = () => ({
+      email: (document.getElementById('cloudEmailInput').value || '').trim(),
+      password: document.getElementById('cloudPasswordInput').value || ''
+    });
+
+    document.getElementById('cloudSignInBtn')?.addEventListener('click', async () => {
+      const { email, password } = getAuthInputs();
+      if (!email || !password) return showToast('اكتب الإيميل وكلمة المرور');
+      try {
+        await window.CloudSync.signIn(email, password);
+        document.getElementById('cloudPasswordInput').value = '';
+        showToast('تم تسجيل الدخول بنجاح ✓');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('cloudSignUpBtn')?.addEventListener('click', async () => {
+      const { email, password } = getAuthInputs();
+      if (!email || password.length < 6) return showToast('اكتب إيميل صحيح وكلمة مرور 6 أحرف على الأقل');
+      try {
+        await window.CloudSync.signUp(email, password);
+        document.getElementById('cloudPasswordInput').value = '';
+        showToast('تم إنشاء الحساب! اضغط «رفع البيانات الحالية» لنقل طلابك.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('cloudResetPassBtn')?.addEventListener('click', async () => {
+      const { email } = getAuthInputs();
+      try {
+        await window.CloudSync.resetPassword(email);
+        showToast('تم إرسال رابط إعادة تعيين كلمة المرور لبريدك');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('cloudSignOutBtn')?.addEventListener('click', async () => {
+      hasSyncedFromCloud = false;
+      await window.CloudSync.signOut();
+      showToast('تم تسجيل الخروج');
+    });
+
+    document.getElementById('cloudUploadNowBtn')?.addEventListener('click', async () => {
+      if (!confirm('سيتم رفع جميع الطلاب والحلقات وسجلات الحضور الحالية على هذا الهاتف إلى السحابة. متابعة؟')) return;
+      try {
+        const count = await window.CloudSync.uploadFullState(state);
+        hasSyncedFromCloud = true;
+        showToast(`تم رفع البيانات للسحابة بنجاح (${count} عنصر)`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('cloudShareSetupLinkBtn')?.addEventListener('click', () => {
+      const url = window.CloudSync.buildShareConfigUrl();
+      if (!url) return showToast('لا يوجد مشروع متصل');
+      copyText(url, 'تم نسخ رابط الربط — افتحه على الهاتف التاني وسجّل دخولك');
+    });
+
+    document.getElementById('cloudCopyRulesBtn')?.addEventListener('click', () => {
+      copyText(window.CloudSync.rulesSnippet, 'تم نسخ قواعد الأمان (Firestore Rules)');
+    });
+
+    renderCloudSyncUI();
+  }
+
+  function isTypingInCard() {
+    const ae = document.activeElement;
+    if (!ae) return false;
+    return ae.closest?.('.student-card') && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName);
   }
 
   document.addEventListener('DOMContentLoaded', init);
